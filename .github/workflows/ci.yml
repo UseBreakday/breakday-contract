@@ -61,3 +61,6 @@ jobs:
           done
       - run: cargo install cargo-audit --version 0.22.2 --locked
       - run: cargo audit
+      - run: cargo install cargo-deny --version 0.22.3 --locked
+      - name: Refuse malicious, withdrawn and unofficial crates
+        run: cargo deny --locked check advisories sources bans
