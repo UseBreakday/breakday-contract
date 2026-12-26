@@ -2,7 +2,18 @@
 
 Vaults with four kinds of rule, money from other people, and gifts. It stands beside the [first contract](../../README.md), which can't be changed. Vaults in the first one stay there, under its rules.
 
-> **Not deployed. Testnet only.** No outside security expert has checked this code. Don't use it with real money.
+> **Testnet only.** No outside security expert has checked this code. Don't use it with real money.
+
+## On Testnet
+
+| | |
+|---|---|
+| Contract | [`CCILSO3W3TLQHSCKO23IOR75WZUMI7ALKVVWF55ZIRI7PXABMOZHVT5G`](https://stellar.expert/explorer/testnet/contract/CCILSO3W3TLQHSCKO23IOR75WZUMI7ALKVVWF55ZIRI7PXABMOZHVT5G) |
+| Token | Circle's test USDC |
+| Early wait | 2 days |
+| Least from other people | 1 USDC |
+
+Details, and the hash of the exact build, are in [`deployments/testnet-vaults.json`](../../deployments/testnet-vaults.json).
 
 ## What it promises
 
