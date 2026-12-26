@@ -1,0 +1,8 @@
+# Both crates are used only by soroban-env-host, the simulator that runs our
+# tests. Neither is compiled into the contract, and CI checks that. Remove each
+# line once soroban-sdk moves to a fixed version.
+[advisories]
+ignore = [
+    "RUSTSEC-2026-0387", # crypto-bigint 0.5: timing differences
+    "RUSTSEC-2026-0620", # curve25519-dalek 4: AVX-512 multiplication bug
+]
