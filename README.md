@@ -110,7 +110,7 @@ Every event has `owner` and `id` as topics, after its own name.
 
 ## The second contract
 
-[`contracts/vaults`](contracts/vaults/README.md) adds other kinds of rule, money from other people, and gifts. It is built and tested, but not deployed.
+[`contracts/vaults`](contracts/vaults/README.md) adds other kinds of rule, money from other people, and gifts. It is on Testnet too, at its own address.
 
 ## Build and test
 

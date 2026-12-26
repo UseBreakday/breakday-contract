@@ -1,0 +1,19 @@
+{
+  "network": "testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "contractId": "CCILSO3W3TLQHSCKO23IOR75WZUMI7ALKVVWF55ZIRI7PXABMOZHVT5G",
+  "deployedAtLedger": 6455148,
+  "deployTransaction": "2d0a5820f06c7cd2ff695986a121a40d62e59815baf258d559740b657f5e6662",
+  "wasmSha256": "a7d3cc7bbc7395b42d64c94469ed812f0faa18d5e0d0019746293a77a93a66c4",
+  "sourceCommit": "3dc2c8080a26acdf020c05724e5dafa23b1f939b",
+  "stellarCli": "30.0.1",
+  "earlyWaitSeconds": 172800,
+  "minimumFromOthers": "10000000",
+  "token": {
+    "code": "USDC",
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    "contractId": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "decimals": 7
+  }
+}
