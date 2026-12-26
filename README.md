@@ -1,7 +1,11 @@
 # Breakday contract
 
 [![CI](https://github.com/UseBreakday/breakday-contract/actions/workflows/ci.yml/badge.svg)](https://github.com/UseBreakday/breakday-contract/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Rust 1.97](https://img.shields.io/badge/Rust-1.97-CE422B)
+![Soroban SDK 30.1](https://img.shields.io/badge/Soroban%20SDK-30.1-7510F7)
+![target wasm32v1](https://img.shields.io/badge/target-wasm32v1--none-654FF0)
+![network Testnet](https://img.shields.io/badge/network-Testnet-007ACC)
+[![license MIT](https://img.shields.io/badge/license-MIT-70A500)](LICENSE)
 
 The lock behind Breakday. You put USDC in a vault, pick a date, and the vault stays shut until that day. It is a [Soroban](https://developers.stellar.org/docs/build/smart-contracts) contract on Stellar.
 
