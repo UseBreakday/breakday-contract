@@ -7,6 +7,16 @@ The lock behind Breakday. You put USDC in a vault, pick a date, and the vault st
 
 > **Testnet only.** No outside security expert has checked this code. Don't use it with real money.
 
+## On Testnet
+
+| | |
+|---|---|
+| Contract | [`CDNW44BQFC3Z2P3C4VS66YCPOQME3M32WVJF7ZFL3LKDFUNAJFGIBGAV`](https://stellar.expert/explorer/testnet/contract/CDNW44BQFC3Z2P3C4VS66YCPOQME3M32WVJF7ZFL3LKDFUNAJFGIBGAV) |
+| Token | Circle's test USDC |
+| Early wait | 2 days |
+
+Everything an app needs to connect is in [`deployments/testnet.json`](deployments/testnet.json), including the hash of the exact build that is live.
+
 ## What it promises
 
 - **Money only goes back to its owner.** `open` pays the address that owns the vault, and no function pays anyone else.
