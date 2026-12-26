@@ -1,0 +1,20 @@
+# Which crates may be used to build and test the contracts. `cargo deny check` reads this.
+
+[advisories]
+# Known problems, crates removed for being malicious, and versions their authors took back.
+yanked = "deny"
+# The same two as in .cargo/audit.toml, which says why. They are only in the simulator that runs our tests.
+ignore = [
+    { id = "RUSTSEC-2026-0387", reason = "crypto-bigint 0.5, only in soroban-env-host" },
+    { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek 4, only in soroban-env-host" },
+]
+
+[sources]
+# Only the official registry. No git repos and no other registries, where nobody would notice a swap.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
