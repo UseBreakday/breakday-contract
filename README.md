@@ -108,6 +108,10 @@ Every event has `owner` and `id` as topics, after its own name.
 - **Records can be archived.** Stellar archives entries nobody touches for a long time. Archived vaults aren't lost: they can be restored, and `keep_alive` stops it happening.
 - **There is no way to fix a deployed contract.** With no upgrade function, a new version means a new address. Vaults in the old one keep working by the old rules.
 
+## The second contract
+
+[`contracts/vaults`](contracts/vaults/README.md) adds other kinds of rule, money from other people, and gifts. It is built and tested, but not deployed.
+
 ## Build and test
 
 You need [Rust](https://rustup.rs) and [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30 or newer. The right Rust version installs itself from `rust-toolchain.toml`.
