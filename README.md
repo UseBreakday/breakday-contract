@@ -110,7 +110,7 @@ Every event has `owner` and `id` as topics, after its own name.
 
 ## The second contract
 
-[`contracts/vaults`](contracts/vaults/README.md) adds other kinds of rule, money from other people, and gifts. It is on Testnet too, at its own address.
+[`contracts/vaults`](contracts/vaults/README.md) adds other kinds of rule, money from other people, and gifts. It is on Testnet too, at [`CCILSO3W3TLQHSCKO23IOR75WZUMI7ALKVVWF55ZIRI7PXABMOZHVT5G`](https://stellar.expert/explorer/testnet/contract/CCILSO3W3TLQHSCKO23IOR75WZUMI7ALKVVWF55ZIRI7PXABMOZHVT5G). The app starts every new vault there. Vaults already in the first contract stay in it.
 
 ## Build and test
 
@@ -126,7 +126,7 @@ The tests cover every rule above, every kind of signature that should be refused
 ## The other parts
 
 - [breakday-frontend](https://github.com/UseBreakday/breakday-frontend): the web app
-- [breakday-backend](https://github.com/UseBreakday/breakday-backend): messages to friends, and history
+- [breakday-backend](https://github.com/UseBreakday/breakday-backend): messages, reminders and history
 - [breakday-deploy](https://github.com/UseBreakday/breakday-deploy): setup and end-to-end tests
 
 ## Contributing
