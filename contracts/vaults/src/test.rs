@@ -796,3 +796,25 @@ fn money_always_adds_up() {
     // The run must really have tried each way that money moves.
     assert!(moved.iter().all(|n| *n >= 20), "{moved:?}");
 }
+
+#[test]
+fn cancelling_at_the_last_second_restores_maturity_and_pays_once() {
+    let s = setup();
+    let id = s.vault(Rule::Wait);
+    s.vaults.deposit(&s.ada, &id, &(2 * USDC));
+    assert_eq!(s.vaults.ask_early(&s.ada, &id), START + 2 * DAY);
+    s.at(2 * DAY - 1);
+    s.vaults.cancel_early(&s.ada, &id);
+    s.at(2 * DAY);
+    assert_eq!(s.vaults.try_open(&s.ada, &id), Err(Ok(Error::StillShut)));
+    assert_eq!(s.held(), 102 * USDC);
+    s.at(99 * DAY);
+    assert_eq!(s.vaults.ask_early(&s.ada, &id), START + 100 * DAY);
+    s.at(100 * DAY - 1);
+    assert_eq!(s.vaults.try_open(&s.ada, &id), Err(Ok(Error::StillShut)));
+    s.at(100 * DAY);
+    assert_eq!(s.vaults.open(&s.ada, &id), 102 * USDC);
+    assert_eq!(s.vaults.try_open(&s.ada, &id), Err(Ok(Error::Closed)));
+    assert_eq!(s.token.balance(&s.ada), 1_000 * USDC);
+    assert_eq!(s.held(), 0);
+}
