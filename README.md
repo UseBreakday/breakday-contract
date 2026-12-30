@@ -11,6 +11,10 @@ The lock behind Breakday. You put USDC in a vault, pick a date, and the vault st
 
 > **Testnet only.** No outside security expert has checked this code. Don't use it with real money.
 
+## For judges
+
+**A student can undo a panic withdrawal of tuition money.** The rule is enforced here, in the contract. The app starts every new vault in the [second contract, `contracts/vaults`](contracts/vaults/README.md): see its [code](contracts/vaults/src/lib.rs) and [tests](contracts/vaults/src/test.rs). The address under *On Testnet* below is the first contract. [Proof for each judging criterion and how Breakday differs](https://github.com/UseBreakday/breakday-deploy#for-judges).
+
 ## On Testnet
 
 | | |
