@@ -25,11 +25,6 @@ pub const MAX_LOCK_SECONDS: u64 = 5 * 365 * 86_400;
 pub const MAX_STRICT_SECONDS: u64 = 365 * 86_400;
 /// Longest wait after asking to open early: 30 days.
 pub const MAX_EARLY_WAIT_SECONDS: u64 = 30 * 86_400;
-/// Shortest time between two automatic savings: one day.
-pub const MIN_AUTO_SECONDS: u64 = 86_400;
-/// Longest an automatic saving can run before the owner approves it again. A
-/// token approval can't outlive the network's longest entry, about six months.
-pub const MAX_AUTO_SECONDS: u64 = 180 * 86_400;
 /// Most vaults or gifts returned by one call.
 pub const MAX_PAGE: u32 = 20;
 
@@ -79,25 +74,6 @@ pub enum Error {
     GiftFinished = 19,
     /// The gift is for someone else, or for the giver.
     WrongPerson = 20,
-    /// This vault has no automatic saving.
-    NoAutoSave = 21,
-    /// The next automatic saving isn't due yet.
-    TooSoon = 22,
-    /// Save at most once a day, and for at most 180 days in all.
-    BadSchedule = 23,
-}
-
-/// An amount the owner has approved to move into a vault again and again.
-#[contracttype]
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct AutoSave {
-    pub amount: i128,
-    /// Seconds between two savings.
-    pub every: u64,
-    /// The earliest time of the next one.
-    pub next: u64,
-    /// How many are left.
-    pub left: u32,
 }
 
 /// When money may leave a vault before its date. Fixed when the vault starts.
@@ -177,26 +153,6 @@ enum DataKey {
     Vault(Address, u32),
     GiftCount(Address),
     Gift(Address, u32),
-    Auto(Address, u32),
-}
-
-#[contractevent]
-pub struct AutoStarted {
-    #[topic]
-    pub owner: Address,
-    #[topic]
-    pub id: u32,
-    pub amount: i128,
-    pub every: u64,
-    pub times: u32,
-}
-
-#[contractevent]
-pub struct AutoStopped {
-    #[topic]
-    pub owner: Address,
-    #[topic]
-    pub id: u32,
 }
 
 #[contractevent]
@@ -615,129 +571,6 @@ impl VaultsContract {
         Ok(g.amount)
     }
 
-    /// Moves `amount` from the owner into the vault every `every` seconds,
-    /// `times` times, starting now. The owner approves the token allowance for
-    /// exactly that total, on top of what their other vaults still need, until
-    /// ledger `approve_until`. Replaces any automatic saving on this vault.
-    pub fn start_auto(
-        env: Env,
-        owner: Address,
-        id: u32,
-        amount: i128,
-        every: u64,
-        times: u32,
-        approve_until: u32,
-    ) -> Result<(), Error> {
-        owner.require_auth();
-        let vault = load(&env, &owner, id)?;
-        must_be_shut(&env, &vault)?;
-        if amount <= 0 {
-            return Err(Error::InvalidAmount);
-        }
-        let span = every.checked_mul(u64::from(times)).ok_or(Error::Overflow)?;
-        if every < MIN_AUTO_SECONDS || times == 0 || span > MAX_AUTO_SECONDS {
-            return Err(Error::BadSchedule);
-        }
-        let total = amount
-            .checked_mul(i128::from(times))
-            .ok_or(Error::Overflow)?;
-        let key = DataKey::Auto(owner.clone(), id);
-        let token = token_client(&env);
-        let me = env.current_contract_address();
-        let allowed = token
-            .allowance(&owner, &me)
-            .saturating_sub(remaining(&env, &key))
-            .max(0)
-            .checked_add(total)
-            .ok_or(Error::Overflow)?;
-        token.approve(&owner, &me, &allowed, &approve_until);
-
-        let auto = AutoSave {
-            amount,
-            every,
-            next: env.ledger().timestamp(),
-            left: times,
-        };
-        save_auto(&env, &owner, id, &auto);
-        AutoStarted {
-            owner,
-            id,
-            amount,
-            every,
-            times,
-        }
-        .publish(&env);
-        Ok(())
-    }
-
-    /// Stops an automatic saving and takes its share of the allowance back.
-    /// Works whatever has happened to the vault.
-    pub fn stop_auto(env: Env, owner: Address, id: u32, approve_until: u32) -> Result<(), Error> {
-        owner.require_auth();
-        let key = DataKey::Auto(owner.clone(), id);
-        if !env.storage().persistent().has(&key) {
-            return Err(Error::NoAutoSave);
-        }
-        let token = token_client(&env);
-        let me = env.current_contract_address();
-        let allowed = token
-            .allowance(&owner, &me)
-            .saturating_sub(remaining(&env, &key))
-            .max(0);
-        token.approve(&owner, &me, &allowed, &approve_until);
-        env.storage().persistent().remove(&key);
-        AutoStopped { owner, id }.publish(&env);
-        Ok(())
-    }
-
-    /// Makes the saving that is due. Anyone may call it: the money can only go
-    /// from the owner into their own vault, in the amount and no more often
-    /// than they chose. Missed days are not caught up, and nothing moves while
-    /// the owner has asked to open early. Returns the vault's new balance.
-    pub fn run_auto(env: Env, owner: Address, id: u32) -> Result<i128, Error> {
-        let key = DataKey::Auto(owner.clone(), id);
-        let mut auto: AutoSave = env
-            .storage()
-            .persistent()
-            .get(&key)
-            .ok_or(Error::NoAutoSave)?;
-        let mut vault = load(&env, &owner, id)?;
-        must_be_shut(&env, &vault)?;
-        if vault.early_at.is_some() {
-            return Err(Error::NotAllowed);
-        }
-        let now = env.ledger().timestamp();
-        if now < auto.next {
-            return Err(Error::TooSoon);
-        }
-        add(&mut vault, auto.amount)?;
-        save(&env, &owner, &vault);
-        let amount = auto.amount;
-        auto.left -= 1;
-        if auto.left == 0 {
-            env.storage().persistent().remove(&key);
-        } else {
-            auto.next = now.checked_add(auto.every).ok_or(Error::Overflow)?;
-            save_auto(&env, &owner, id, &auto);
-        }
-        let me = env.current_contract_address();
-        token_client(&env).transfer_from(&me, &owner, &me, &amount);
-
-        Deposited {
-            owner,
-            id,
-            amount,
-            balance: vault.balance,
-        }
-        .publish(&env);
-        Ok(vault.balance)
-    }
-
-    /// The automatic saving on a vault, if there is one.
-    pub fn get_auto(env: Env, owner: Address, id: u32) -> Option<AutoSave> {
-        env.storage().persistent().get(&DataKey::Auto(owner, id))
-    }
-
     /// Keeps a vault's record live on the ledger. Anyone may call it, and it
     /// changes nothing else.
     pub fn keep_alive(env: Env, owner: Address, id: u32) -> Result<(), Error> {
@@ -945,20 +778,6 @@ fn pull(env: &Env, from: &Address, amount: i128) {
 
 fn pay(env: &Env, to: &Address, amount: i128) {
     token_client(env).transfer(&env.current_contract_address(), to, &amount);
-}
-
-/// What an automatic saving may still move.
-fn remaining(env: &Env, key: &DataKey) -> i128 {
-    env.storage()
-        .persistent()
-        .get::<_, AutoSave>(key)
-        .map_or(0, |a| a.amount.saturating_mul(i128::from(a.left)))
-}
-
-fn save_auto(env: &Env, owner: &Address, id: u32, auto: &AutoSave) {
-    let key = DataKey::Auto(owner.clone(), id);
-    env.storage().persistent().set(&key, auto);
-    extend(env, &key, &DataKey::Count(owner.clone()));
 }
 
 fn page(start: u32, limit: u32, count: u32) -> core::ops::Range<u32> {
