@@ -137,6 +137,10 @@ The tests cover every rule above, every kind of signature that should be refused
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Found a way to break the lock? Follow [SECURITY.md](SECURITY.md) and don't open a public issue.
 
+## Design
+
+Breakday's UI was designed by [DesignByDami](https://github.com/DesignByDami).
+
 ## Licence
 
 [MIT](LICENSE)
