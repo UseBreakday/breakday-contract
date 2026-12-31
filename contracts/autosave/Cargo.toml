@@ -16,5 +16,5 @@ doctest = false
 soroban-sdk = { workspace = true }
 
 [dev-dependencies]
-breakday-vaults = { path = "../vaults" }
+breakday-vaults = { path = "../vaults", version = "0.1.0" }
 soroban-sdk = { workspace = true, features = ["testutils"] }
