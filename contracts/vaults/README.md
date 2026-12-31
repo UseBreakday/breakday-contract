@@ -42,6 +42,15 @@ Taking less than the emergency share still uses it up. On the date, every vault 
 - Nobody else can add money while the owner is waiting to open early, or after the date.
 - It must be at least the minimum set at deployment.
 
+## Automatic saving
+
+> Not in the contract deployed above. It needs a new deployment.
+
+- The owner picks an amount, how often (at least a day) and how many times (at most 180 days in all), and approves the token allowance for exactly that total.
+- After that anyone may call `run_auto` when a saving is due. The money can only go from the owner into their own vault.
+- Missed days are not caught up. Nothing moves once the date comes, or while an early opening is waiting.
+- `stop_auto` ends it and takes its share of the allowance back.
+
 ## Gifts
 
 ```mermaid
@@ -69,12 +78,16 @@ A gift is `Wait` or `Strict`. It is made for one address, and nothing appears am
 | `give(giver, recipient, plan, amount) -> u32` | giver | Sets a gift aside and returns its id |
 | `accept(recipient, giver, gift) -> u32` | recipient | Turns the gift into their vault |
 | `take_back(giver, gift) -> i128` | giver | Returns a gift nobody has accepted |
+| `start_auto(owner, id, amount, every, times, approve_until)` | owner | Starts automatic saving into a vault |
+| `stop_auto(owner, id, approve_until)` | owner | Stops it |
+| `run_auto(owner, id) -> i128` | nobody | Makes the saving that is due |
+| `get_auto(owner, id)` | nobody | Reads it |
 | `keep_alive(owner, id)`, `keep_gift_alive(giver, gift)` | nobody | Extends how long a record stays live |
 | `get`, `list`, `count`, `is_open`, `can_take` | nobody | Read vaults |
 | `get_gift`, `list_gifts`, `count_gifts` | nobody | Read gifts |
 | `token`, `early_wait`, `minimum` | nobody | Read the settings |
 
-A `plan` is `{ name, kind, rule, target, open_at }`. Error codes 1 to 11 mean the same as in the first contract, and 12 to 20 are described in [`src/lib.rs`](src/lib.rs).
+A `plan` is `{ name, kind, rule, target, open_at }`. Error codes 1 to 11 mean the same as in the first contract, and 12 to 23 are described in [`src/lib.rs`](src/lib.rs).
 
 ## Know before you use it
 
