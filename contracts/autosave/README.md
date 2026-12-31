@@ -2,7 +2,9 @@
 
 A small contract that moves a set amount into your own vault in the [second contract](../vaults/README.md), on a schedule you approve. The vault contracts are not changed.
 
-> **Testnet only.** No outside security expert has checked this code. It is not deployed yet.
+> **Testnet only.** No outside security expert has checked this code.
+
+On Testnet at [`CBT7JZG6AXBDF6BBWMJ2JVNA676IU4C6ERDCTZCVBLLLP2F77D4B2JTE`](https://stellar.expert/explorer/testnet/contract/CBT7JZG6AXBDF6BBWMJ2JVNA676IU4C6ERDCTZCVBLLLP2F77D4B2JTE). Details are in [`deployments/testnet-autosave.json`](../../deployments/testnet-autosave.json).
 
 ## What it promises
 
