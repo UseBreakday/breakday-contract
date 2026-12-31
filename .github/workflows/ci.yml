@@ -54,7 +54,7 @@ jobs:
           persist-credentials: false
       - name: Keep the test-only crates out of the contract
         run: |
-          for package in breakday-vault breakday-vaults; do
+          for package in breakday-vault breakday-vaults breakday-autosave; do
             tree=$(cargo tree -p "$package" -e normal,no-proc-macro --target wasm32v1-none --prefix none --locked)
             echo "$tree"
             if echo "$tree" | grep -E '^(crypto-bigint|curve25519-dalek) '; then exit 1; fi

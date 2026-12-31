@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["contracts/vault", "contracts/vaults"]
+members = ["contracts/autosave", "contracts/vault", "contracts/vaults"]
 
 [workspace.package]
 edition = "2021"

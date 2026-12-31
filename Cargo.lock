@@ -230,6 +230,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "breakday-autosave"
+version = "0.1.0"
+dependencies = [
+ "breakday-vaults",
+ "soroban-sdk",
+]
+
+[[package]]
 name = "breakday-vault"
 version = "0.1.0"
 dependencies = [
