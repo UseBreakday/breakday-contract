@@ -141,6 +141,10 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Found a way to break the lock? Fo
 
 Breakday's UI was designed by [DesignByDami](https://github.com/DesignByDami).
 
+## Research and testing
+
+Research and testing by [zbpchocolate-ship-it](https://github.com/zbpchocolate-ship-it).
+
 ## Licence
 
 [MIT](LICENSE)
