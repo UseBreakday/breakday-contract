@@ -1,0 +1,63 @@
+# Deploys the auto-save contract to Testnet and makes one saving with the app's and the backend's own code.
+# Every account is new and temporary, and no secrets are used. The address it prints is the one to configure.
+name: Auto-save on Testnet
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/autosave-testnet.yml
+      - scripts/autosave.live.test.ts
+      - contracts/autosave/**
+
+permissions:
+  contents: read
+
+jobs:
+  journey:
+    name: Deploy and save once
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: UseBreakday/breakday-frontend
+          path: frontend
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: UseBreakday/breakday-backend
+          path: backend
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install the pinned Rust
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: stellar/stellar-cli@91ab0ef30cfe5c01264433970f496d54fac70b7a # v30.1.0
+        with:
+          version: 30.0.1
+      - run: stellar contract build --locked --package breakday-autosave
+      - name: Deploy
+        id: deploy
+        run: |
+          stellar keys generate deployer --network testnet --fund
+          id=$(stellar contract deploy --wasm target/wasm32v1-none/release/breakday_autosave.wasm \
+            --source deployer --network testnet -- \
+            --token CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA \
+            --vaults CCILSO3W3TLQHSCKO23IOR75WZUMI7ALKVVWF55ZIRI7PXABMOZHVT5G)
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          hash=$(sha256sum target/wasm32v1-none/release/breakday_autosave.wasm | cut -d' ' -f1)
+          printf 'AUTO_CONTRACT_ID=%s\n\nWasm sha256: %s\n' "$id" "$hash" >> "$GITHUB_STEP_SUMMARY"
+          echo "AUTO_CONTRACT_ID=$id"
+          echo "WASM_SHA256=$hash"
+      - name: Save once, with the app and the backend
+        env:
+          VITE_AUTO_CONTRACT_ID: ${{ steps.deploy.outputs.id }}
+        run: |
+          (cd backend && npm ci)
+          cp scripts/autosave.live.test.ts frontend/tests/
+          cd frontend && npm ci && npx vitest run tests/autosave.live.test.ts
